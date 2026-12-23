@@ -42,6 +42,7 @@
         "symfony/ux-turbo": "^3.9",
         "symfony/validator": "8.2.*",
         "symfony/web-link": "8.2.*",
+        "symfony/webpack-encore-bundle": "^2.4",
         "symfony/yaml": "8.2.*",
         "twig/extra-bundle": "^2.12|^3.0",
         "twig/twig": "^2.12|^3.0"
@@ -53,8 +54,7 @@
         "symfony/debug-bundle": "8.2.*",
         "symfony/maker-bundle": "^1.0",
         "symfony/stopwatch": "8.2.*",
-        "symfony/web-profiler-bundle": "8.2.*",
-        "symfony/webpack-encore-bundle": "^2.4"
+        "symfony/web-profiler-bundle": "8.2.*"
     },
     "config": {
         "allow-plugins": {
