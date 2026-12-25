@@ -35,7 +35,8 @@ final class HomeController extends AbstractController
     ###================================================================
     ## GET PAGE ACTITVITE APRI+.TREK PUBLIC ACCESS
     ##=================================================================
-    Public function activite(): Response
+    #[Route('/activite', name: 'app_activite')]
+    public function activite(): Response
     {
         return $this->render('home/activite.html.twig',[
             'titrepage' => 'Activité de notre plateforme numérique'
