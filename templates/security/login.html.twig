@@ -1,0 +1,215 @@
+
+{% include 'component/auth/authlogin.html.twig' %}
+
+{% block body %}
+
+<div class="login-box">
+
+    <div class="card card-outline card-primary shadow-lg">
+
+        <!-- Logo -->
+        <div class="card-header text-center py-4">
+            <a href="{{ path('app_login') }}" class="h1 text-decoration-none">
+                <b>Apri+.</b><span class="text-primary">Trek</span>
+            </a>
+        </div>
+
+        <div class="card-body p-4">
+
+            <p class="login-box-msg mb-2">
+                Connectez-vous pour commencer votre session
+            </p>
+
+            <form method="post" id="validationForm" class="needs-validation" novalidate>
+
+                <!-- Message d'erreur Symfony -->
+                {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+
+                <!-- Utilisateur connecté -->
+                {% if app.user %}
+                    <div class="alert alert-info">
+                        Vous êtes connecté en tant que
+                        <strong>{{ app.user.userIdentifier }}</strong>.
+
+                        <a href="{{ logout_path() }}">Déconnexion</a>
+                    </div>
+                {% endif %}
+
+                <!-- Adresse email -->
+                <div class="mb-3">
+                    <label for="inputEmail" class="form-label fw-semibold">
+                        Adresse email
+                    </label>
+
+                    <div class="input-group has-validation">
+                        <span class="input-group-text">
+                            <i class="bi bi-envelope-at-fill"></i>
+                        </span>
+
+                        <input
+                            type="email"
+                            value="{{ last_username }}"
+                            name="EmailUser"
+                            id="inputEmail"
+                            class="form-control"
+                            autocomplete="email"
+                            placeholder="Votre adresse email"
+                            required
+                            autofocus
+                        >
+
+                        <div class="invalid-feedback">
+                            Veuillez saisir une adresse email valide.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mot de passe -->
+                <div class="mb-3">
+                    <label for="inputPassword" class="form-label fw-semibold">
+                        Mot de passe
+                    </label>
+
+                    <div class="input-group has-validation">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
+
+                        <input
+                            type="password"
+                            name="password"
+                            id="inputPassword"
+                            class="form-control"
+                            autocomplete="current-password"
+                            placeholder="Votre mot de passe"
+                            required
+                        >
+
+                        <button
+                            class="btn btn-outline-secondary"
+                            type="button"
+                            id="togglePassword"
+                            aria-label="Afficher le mot de passe"
+                        >
+                            <i class="bi bi-eye" id="eyeIcon"></i>
+                        </button>
+
+                        <div class="invalid-feedback">
+                            Veuillez saisir votre mot de passe.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Token CSRF -->
+                <input
+                    type="hidden"
+                    name="_csrf_token"
+                    value="{{ csrf_token('authenticate') }}"
+                >
+
+                <!-- Remember me -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input
+                                type="checkbox"
+                                class="form-check-input"
+                                id="remember_me"
+                                name="_remember_me"
+                            >
+
+                            <label class="form-check-label" for="remember_me">
+                                Se souvenir de moi
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bouton connexion agrandi -->
+                <div class="d-grid mb-4">
+                    <button
+                        type="submit"
+                        class="btn btn-success btn-xl w-100 py-3 fw-bold shadow-sm"
+                    >
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Se connecter
+                    </button>
+                </div>
+
+                <!-- Retour accueil -->
+                <p class="text-center mb-3">
+                    <a href="{{ path('app_home') }}" class="text-decoration-none">
+                        <i class="bi bi-house-door me-1"></i>
+                        Retourner à la page d'accueil
+                    </a>
+                </p>
+
+                <hr>
+
+                <!-- Inscription -->
+                <p class="text-center mb-0">
+                    Vous n'avez pas encore de compte ?
+                    <a href="{{ path('app_register') }}"
+                       class="fw-bold text-primary text-decoration-none">
+                        Créer un compte
+                    </a>
+                </p>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Validation + Password Toggle -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    'use strict';
+
+    // Bootstrap Form Validation
+    const form = document.getElementById('validationForm');
+
+    form.addEventListener('submit', function (event) {
+
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        form.classList.add('was-validated');
+
+    });
+
+    // Afficher / masquer le mot de passe
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('inputPassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    togglePassword.addEventListener('click', function () {
+
+        if (password.type === 'password') {
+            password.type = 'text';
+            eyeIcon.classList.replace('bi-eye', 'bi-eye-slash');
+            togglePassword.setAttribute('aria-label', 'Masquer le mot de passe');
+        } else {
+            password.type = 'password';
+            eyeIcon.classList.replace('bi-eye-slash', 'bi-eye');
+            togglePassword.setAttribute('aria-label', 'Afficher le mot de passe');
+        }
+
+    });
+
+});
+</script>
+
+{% include 'component/auth/authfoot.html.twig' %}
+
+{% endblock %}
