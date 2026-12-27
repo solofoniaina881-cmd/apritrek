@@ -2,9 +2,13 @@
 
 namespace App\Controller\Home;
 
+use App\Entity\Users;
+use App\Repository\UsersRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Request;
 
 final class HomeController extends AbstractController
 {
@@ -13,10 +17,22 @@ final class HomeController extends AbstractController
     ##================================================================
     
     #[Route('/', name: 'app_home')]
-    public function index(): Response
+    public function index(UsersRepository $usersRepository, EntityManagerInterface $entityManager): Response
     {
+
+        $user = $this->getUser();
+
+        $users = $entityManager->getRepository(Users::class)
+            ->createQueryBuilder('u')
+            ->orderBy('u.id', 'DESC')
+            ->setMaxResults(3)
+            ->getQuery()
+            ->getResult();
+
         return $this->render('home/index.html.twig', [
-            'titrepage' => 'Bienvenue sur notre plateforme numérique'
+            'titrepage' => 'Bienvenue sur notre plateforme numérique',
+            'user' => $user,
+            'users' => $users
         ]);
     }
 
@@ -27,6 +43,7 @@ final class HomeController extends AbstractController
     #[Route('/about', name: 'app_about')]
     public function about(): Response
     {
+        
         return $this->render('home/about.html.twig', [
             'titrepage' => 'A propos de notre plateforme numérique'
         ]);
