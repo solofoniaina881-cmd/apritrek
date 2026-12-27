@@ -8,7 +8,8 @@ security:
         app_user_provider:
             entity:
                 class: App\Entity\Users
-                property: EmailUser
+                # Nom exact de la propriété PHP dans l'entité Users
+                property: emailUsers
 
     firewalls:
         dev:
@@ -18,40 +19,24 @@ security:
         main:
             lazy: true
             provider: app_user_provider
-
-            # Authentificateur personnalisé
             custom_authenticators:
                 - App\Security\LoginFormAuthentificatorAuthenticator
-
-            # Point d'entrée
             entry_point: App\Security\LoginFormAuthentificatorAuthenticator
-
-            # Déconnexion
             logout:
                 path: app_logout
                 target: app_login
-
-            # Remember me
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 604800
                 path: /
 
-    # Hiérarchie des rôles
-    # Aucun héritage automatique entre les rôles
+    # Seul le super administrateur hérite du rôle administrateur
     role_hierarchy:
         ROLE_SUPER_ADMIN: [ROLE_ADMIN]
-        ROLE_ADMIN: []
-        ROLE_MANAGER: []
-        ROLE_GUIDE: []
-        ROLE_PRESTATAIRE: []
-        ROLE_USER: []
 
-    # Gestion des accès
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/register$, roles: PUBLIC_ACCESS }
-
         - { path: ^/superadmin, roles: ROLE_SUPER_ADMIN }
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/manager, roles: ROLE_MANAGER }

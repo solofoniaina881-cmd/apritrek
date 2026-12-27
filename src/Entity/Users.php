@@ -8,16 +8,18 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
-use Symfony\Component\HttpFoundation\File\File;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
-#[Vich\Uploadable]
+
 #[ORM\Entity(repositoryClass: UsersRepository::class)]
+#[ORM\HasLifecycleCallbacks]
+#[Vich\Uploadable]
 #[UniqueEntity(
-    fields: ['EmailUser'],
-    message: 'There is already an account with this EmailUser'
+    fields: ['emailUsers'],
+    message: 'Cette adresse email est déjà utilisée.'
 )]
 class Users implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -26,8 +28,12 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 15)]
+    #[ORM\Column(length: 50, unique: true)]
     private ?string $codeUser = null;
+
+    // ==========================================
+    // INFORMATIONS PERSONNELLES
+    // ==========================================
 
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $nomUsers = null;
@@ -35,14 +41,14 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $prenomUsers = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $dateNaiss = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $lieuNaiss = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?array $sexeUsers = null;
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $sexeUsers = null;
 
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $domicileUsers = null;
@@ -56,8 +62,12 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 150, nullable: true)]
     private ?string $pereUsers = null;
 
-    #[ORM\Column(length: 150)]
+    #[ORM\Column(length: 150, nullable: true)]
     private ?string $mereUsers = null;
+
+    // ==========================================
+    // CARTE D'IDENTITÉ
+    // ==========================================
 
     #[ORM\Column(length: 15, nullable: true)]
     private ?string $cinUsers = null;
@@ -77,21 +87,35 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $lieuDuplicata = null;
 
+    // ==========================================
+    // PHOTO UTILISATEUR - VICH UPLOADER
+    // ==========================================
+
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $photoUsers = null;
+    private ?string $imageName = null;
 
-    #[Vich\UploadableField(mapping: 'users_photos', fileNameProperty: 'photoUsers')]
-    private ?File $photoUsersFile = null;
+    #[Vich\UploadableField(
+        mapping: 'users_images',
+        fileNameProperty: 'imageName'
+    )]
+    private ?File $imageFile = null;
 
+    // ==========================================
+    // DATES
+    // ==========================================
 
-    #[ORM\Column]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $emailUser = null;
+    // ==========================================
+    // CONNEXION
+    // ==========================================
+
+    #[ORM\Column(length: 255, unique: true)]
+    private ?string $emailUsers = null;
 
     #[ORM\Column(length: 15, nullable: true)]
     private ?string $telephonUsers = null;
@@ -99,8 +123,12 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255)]
     private ?string $motpasseUsers = null;
 
-    #[ORM\Column(type: 'json')]
-    private array $Roles = [];
+    #[ORM\Column(type: Types::JSON)]
+    private array $roles = [];
+
+    // ==========================================
+    // RELATION SERVICES
+    // ==========================================
 
     /**
      * @var Collection<int, Services>
@@ -108,11 +136,37 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Services::class, mappedBy: 'user')]
     private Collection $services;
 
+    // ==========================================
+    // CONSTRUCTEUR
+    // ==========================================
+
     public function __construct()
     {
         $this->services = new ArrayCollection();
     }
 
+    // ==========================================
+    // DATES AUTOMATIQUES
+    // ==========================================
+
+    #[ORM\PrePersist]
+    public function onPrePersist(): void
+    {
+        $now = new \DateTimeImmutable();
+
+        $this->createdAt ??= $now;
+        $this->updatedAt ??= $now;
+    }
+
+    #[ORM\PreUpdate]
+    public function onPreUpdate(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    // ==========================================
+    // IDENTIFIANT
+    // ==========================================
 
     public function getId(): ?int
     {
@@ -127,9 +181,12 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setCodeUser(string $codeUser): static
     {
         $this->codeUser = $codeUser;
-
         return $this;
     }
+
+    // ==========================================
+    // INFORMATIONS PERSONNELLES
+    // ==========================================
 
     public function getNomUsers(): ?string
     {
@@ -139,7 +196,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setNomUsers(?string $nomUsers): static
     {
         $this->nomUsers = $nomUsers;
-
         return $this;
     }
 
@@ -151,7 +207,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPrenomUsers(?string $prenomUsers): static
     {
         $this->prenomUsers = $prenomUsers;
-
         return $this;
     }
 
@@ -160,10 +215,9 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->dateNaiss;
     }
 
-    public function setDateNaiss(\DateTime $dateNaiss): static
+    public function setDateNaiss(?\DateTime $dateNaiss): static
     {
         $this->dateNaiss = $dateNaiss;
-
         return $this;
     }
 
@@ -172,22 +226,20 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->lieuNaiss;
     }
 
-    public function setLieuNaiss(string $lieuNaiss): static
+    public function setLieuNaiss(?string $lieuNaiss): static
     {
         $this->lieuNaiss = $lieuNaiss;
-
         return $this;
     }
 
-    public function getSexeUsers(): ?array
+    public function getSexeUsers(): ?string
     {
         return $this->sexeUsers;
     }
 
-    public function setSexeUsers(?array $sexeUsers): static
+    public function setSexeUsers(?string $sexeUsers): static
     {
         $this->sexeUsers = $sexeUsers;
-
         return $this;
     }
 
@@ -199,7 +251,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDomicileUsers(?string $domicileUsers): static
     {
         $this->domicileUsers = $domicileUsers;
-
         return $this;
     }
 
@@ -211,7 +262,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setArrondissement(?string $arrondissement): static
     {
         $this->arrondissement = $arrondissement;
-
         return $this;
     }
 
@@ -223,7 +273,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setProfessionUsers(?string $professionUsers): static
     {
         $this->professionUsers = $professionUsers;
-
         return $this;
     }
 
@@ -235,7 +284,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPereUsers(?string $pereUsers): static
     {
         $this->pereUsers = $pereUsers;
-
         return $this;
     }
 
@@ -244,12 +292,15 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->mereUsers;
     }
 
-    public function setMereUsers(string $mereUsers): static
+    public function setMereUsers(?string $mereUsers): static
     {
         $this->mereUsers = $mereUsers;
-
         return $this;
     }
+
+    // ==========================================
+    // CARTE D'IDENTITÉ
+    // ==========================================
 
     public function getCinUsers(): ?string
     {
@@ -259,7 +310,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setCinUsers(?string $cinUsers): static
     {
         $this->cinUsers = $cinUsers;
-
         return $this;
     }
 
@@ -271,7 +321,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDateCin(?\DateTime $dateCin): static
     {
         $this->dateCin = $dateCin;
-
         return $this;
     }
 
@@ -283,7 +332,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setLieuCin(?string $lieuCin): static
     {
         $this->lieuCin = $lieuCin;
-
         return $this;
     }
 
@@ -295,7 +343,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDuplicataCin(?bool $duplicataCin): static
     {
         $this->duplicataCin = $duplicataCin;
-
         return $this;
     }
 
@@ -307,7 +354,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDateDuplicata(?\DateTime $dateDuplicata): static
     {
         $this->dateDuplicata = $dateDuplicata;
-
         return $this;
     }
 
@@ -319,46 +365,52 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setLieuDuplicata(?string $lieuDuplicata): static
     {
         $this->lieuDuplicata = $lieuDuplicata;
-
         return $this;
     }
 
-    public function getPhotoUsers(): ?string
+    // ==========================================
+    // PHOTO UTILISATEUR
+    // ==========================================
+
+    public function getImageName(): ?string
     {
-        return $this->photoUsers;
+        return $this->imageName;
     }
 
-    public function setPhotoUsers(?string $photoUsers): static
+    public function setImageName(?string $imageName): static
     {
-        $this->photoUsers = $photoUsers;
-
+        $this->imageName = $imageName;
         return $this;
     }
 
-    public function setPhotoUsersFile(?File $photoUsersFile): static
+    public function getImageFile(): ?File
     {
-        $this->photoUsersFile = $photoUsersFile;
-        if($photoUsersFile instanceof UploadedFile) {
-            $this->updatedAt = new \DateTime();
+        return $this->imageFile;
+    }
+
+    public function setImageFile(?File $imageFile = null): static
+    {
+        $this->imageFile = $imageFile;
+
+        if ($imageFile !== null) {
+            $this->updatedAt = new \DateTimeImmutable();
         }
 
         return $this;
-    }   
-
-    public function getPhotoUsersFile(): ?File
-    {   
-        return $this->photoUsersFile;
     }
+
+    // ==========================================
+    // DATES
+    // ==========================================
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
-
         return $this;
     }
 
@@ -367,12 +419,15 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->updatedAt;
     }
 
-    public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
-
         return $this;
     }
+
+    // ==========================================
+    // EMAIL ET TÉLÉPHONE
+    // ==========================================
 
     public function getEmailUsers(): ?string
     {
@@ -381,7 +436,9 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setEmailUsers(?string $emailUsers): static
     {
-        $this->emailUsers = $emailUsers;
+        $this->emailUsers = $emailUsers !== null
+            ? mb_strtolower(trim($emailUsers))
+            : null;
 
         return $this;
     }
@@ -394,9 +451,12 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setTelephonUsers(?string $telephonUsers): static
     {
         $this->telephonUsers = $telephonUsers;
-
         return $this;
     }
+
+    // ==========================================
+    // MOT DE PASSE
+    // ==========================================
 
     public function getMotpasseUsers(): ?string
     {
@@ -406,25 +466,35 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function setMotpasseUsers(string $motpasseUsers): static
     {
         $this->motpasseUsers = $motpasseUsers;
-
         return $this;
     }
 
+    public function getPassword(): ?string
+    {
+        return $this->motpasseUsers;
+    }
+
+    // ==========================================
+    // ROLES
+    // ==========================================
+
     public function getRoles(): array
     {
-
-        $roles = $this->Roles;
+        $roles = $this->roles;
         $roles[] = 'ROLE_USER';
 
-        return $this->roles;
+        return array_values(array_unique($roles));
     }
 
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
-
         return $this;
     }
+
+    // ==========================================
+    // RELATION SERVICES
+    // ==========================================
 
     /**
      * @return Collection<int, Services>
@@ -447,7 +517,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeService(Services $service): static
     {
         if ($this->services->removeElement($service)) {
-            // set the owning side to null (unless already changed)
             if ($service->getUser() === $this) {
                 $service->setUser(null);
             }
@@ -455,19 +524,37 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
-    
+
+    // ==========================================
+    // SECURITY
+    // ==========================================
+
     public function getUserIdentifier(): string
     {
-        return (string) $this->EmailUser;
-    }
-
-    public function getPassword(): ?string
-    {
-        return $this->Motpasse;
+        return (string) $this->emailUsers;
     }
 
     public function eraseCredentials(): void
     {
-        // Aucun champ temporaire sensible à effacer.
+        // Aucun mot de passe temporaire à supprimer.
+    }
+
+        public function __serialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'emailUsers' => $this->emailUsers,
+            'motpasseUsers' => $this->motpasseUsers,
+            'roles' => $this->roles,
+        ];
+    }
+
+    public function __unserialize(array $data): void
+    {
+        $this->id = $data['id'] ?? null;
+        $this->emailUsers = $data['emailUsers'] ?? null;
+        $this->motpasseUsers = $data['motpasseUsers'] ?? null;
+        $this->roles = $data['roles'] ?? [];
+        $this->services = new ArrayCollection();
     }
 }

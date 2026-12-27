@@ -1,290 +1,342 @@
-
-{% include 'components/headlogin.html.twig' %}
+{% extends 'base.html.twig' %}
 
 {% block body %}
 
-<div class="container mt-4 mb-4">
+{% include 'component/auth/authlogin.html.twig' %}
 
-    <div class="row justify-content-center">
+<div class="registration-wrapper py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10 col-xl-9">
 
-        <div class="col-md-10 col-lg-9">
+                <div class="card registration-card border-0 shadow-lg">
 
-            <div class="card card-outline card-primary">
-
-                <!-- Logo -->
-                <div class="card-header text-center">
-                    <a href="{{ path('app_login') }}" class="h1">
-                        <b>Apri+.</b><span class="text-primary">Trek</span>
-                    </a>
-                </div>
-
-                <div class="card-body">
-
-                    <p class="login-box-msg">
-                        Créez votre compte pour commencer votre aventure !
-                    </p>
-
-                    {{ form_errors(registrationForm) }}
-
-                    {{ form_start(registrationForm) }}
-
-                    <div class="row">
-
-                        <!-- COLONNE GAUCHE -->
-                        <div class="col-md-6">
-
-                            <!-- Nom -->
-                            {{ form_label(registrationForm.Nom, "Nom d'utilisateur", {
-                                'label_attr': {'class': 'font-weight-bold'}
-                            }) }}
-
-                            <div class="input-group mb-3">
-                                {{ form_widget(registrationForm.Nom, {
-                                    attr: {
-                                        class: 'form-control',
-                                        placeholder: 'Votre nom'
-                                    }
-                                }) }}
-
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-user"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            {{ form_errors(registrationForm.Nom) }}
-
-                            <!-- Prénom -->
-                            {{ form_label(registrationForm.Prenom, "Votre prénom(s)", {
-                                'label_attr': {'class': 'font-weight-bold'}
-                            }) }}
-
-                            <div class="input-group mb-3">
-                                {{ form_widget(registrationForm.Prenom, {
-                                    attr: {
-                                        class: 'form-control',
-                                        placeholder: 'Votre prénom'
-                                    }
-                                }) }}
-
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-user"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            {{ form_errors(registrationForm.Prenom) }}
-
-                            <!-- Date de naissance -->
-                            {{ form_label(registrationForm.DateNaiss, "Date de naissance", {
-                                'label_attr': {'class': 'font-weight-bold'}
-                            }) }}
-
-                            <div class="input-group mb-3">
-                                {{ form_widget(registrationForm.DateNaiss, {
-                                    attr: {
-                                        class: 'form-control'
-                                    }
-                                }) }}
-
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-calendar"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            {{ form_errors(registrationForm.DateNaiss) }}
-
-                        </div>
-
-                        <!-- COLONNE DROITE -->
-                        <div class="col-md-6">
-
-                            <!-- Lieu de naissance -->
-                            {{ form_label(registrationForm.LieuNaiss, "Lieu de naissance", {
-                                'label_attr': {'class': 'font-weight-bold'}
-                            }) }}
-
-                            <div class="input-group mb-3">
-                                {{ form_widget(registrationForm.LieuNaiss, {
-                                    attr: {
-                                        class: 'form-control',
-                                        placeholder: 'Lieu de naissance'
-                                    }
-                                }) }}
-
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-map-marker-alt"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            {{ form_errors(registrationForm.LieuNaiss) }}
-
-                            <!-- Ville -->
-                            {{ form_label(registrationForm.VilleNais, "Ville de naissance", {
-                                'label_attr': {'class': 'font-weight-bold'}
-                            }) }}
-
-                            <div class="input-group mb-3">
-                                {{ form_widget(registrationForm.VilleNais, {
-                                    attr: {
-                                        class: 'form-control',
-                                        placeholder: 'Votre ville'
-                                    }
-                                }) }}
-
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-city"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            {{ form_errors(registrationForm.VilleNais) }}
-
-                            <!-- Email -->
-                            {{ form_label(registrationForm.EmailUser, "Adresse email", {
-                                'label_attr': {'class': 'font-weight-bold'}
-                            }) }}
-
-                            <div class="input-group mb-3">
-                                {{ form_widget(registrationForm.EmailUser, {
-                                    attr: {
-                                        class: 'form-control',
-                                        placeholder: 'Votre adresse email',
-                                        autocomplete: 'email'
-                                    }
-                                }) }}
-
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-envelope"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            {{ form_errors(registrationForm.EmailUser) }}
-
-                        </div>
-
-                        <!-- MOT DE PASSE -->
-                        <div class="col-md-6">
-
-                            {{ form_label(registrationForm.plainPassword, "Mot de passe", {
-                                'label_attr': {'class': 'font-weight-bold'}
-                            }) }}
-
-                            <div class="input-group mb-3">
-
-                                {{ form_widget(registrationForm.plainPassword, {
-                                    attr: {
-                                        class: 'form-control',
-                                        placeholder: 'Votre mot de passe',
-                                        autocomplete: 'new-password'
-                                    }
-                                }) }}
-
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-lock"></span>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            {{ form_errors(registrationForm.plainPassword) }}
-
-                        </div>
-
-                        <!-- PHOTO UTILISATEUR -->
-                        <div class="col-md-6">
-
-                            {{ form_label(registrationForm.imageFile, "Photo de profil", {
-                                'label_attr': {'class': 'font-weight-bold'}
-                            }) }}
-
-                            <div class="input-group mb-3">
-
-                                <div class="custom-file">
-
-                                    {{ form_widget(registrationForm.imageFile, {
-                                        attr: {
-                                            class: 'custom-file-input',
-                                            accept: 'image/*',
-                                            id: 'imageFile'
-                                        }
-                                    }) }}
-
-                                    <label class="custom-file-label" for="imageFile">
-                                        Choisir une image...
-                                    </label>
-
-                                </div>
-
-                                <div class="input-group-append">
-                                    <span class="input-group-text">
-                                        <i class="fas fa-image text-primary"></i>
-                                    </span>
-                                </div>
-
-                            </div>
-
-                            {{ form_errors(registrationForm.imageFile) }}
-
-                            <!-- Aperçu de la photo -->
-                            <div class="text-center mb-3">
-                                <img
-                                    id="previewImage"
-                                    src=""
-                                    alt="Aperçu de la photo"
-                                    class="img-thumbnail rounded"
-                                    style="display:none; width:100px; height:100px; object-fit:cover;"
-                                >
-                            </div>
-
-                        </div>                        
-
-                    </div>
-
-                    <!-- CONDITIONS D'UTILISATION -->
-                    <div class="mb-3">
-                        <div class="icheck-primary">
-                            {{ form_widget(registrationForm.agreeTerms) }}
-                            {{ form_label(registrationForm.agreeTerms) }}
-                        </div>
-
-                        {{ form_errors(registrationForm.agreeTerms) }}
-                    </div>
-
-                    <!-- BOUTON INSCRIPTION -->
-                    <div class="social-auth-links text-center mt-3 mb-3">
-
-                        <button type="submit" class="btn btn-block btn-primary">
-                            <i class="fas fa-user-plus mr-2"></i>
-                            Créer mon compte
-                        </button>
-
-                    </div>
-
-                    <!-- LIEN CONNEXION -->
-                    <p class="mb-0 text-center">
-                        Vous avez déjà un compte ?
-                        <a href="{{ path('app_login') }}">
-                            Se connecter
+                    <!-- HEADER -->
+                    <div class="card-header bg-white border-0 text-center pt-4 pb-2">
+                        <a href="{{ path('app_login') }}" class="registration-logo text-decoration-none">
+                            <b>Apri+.</b><span>Trek</span>
                         </a>
-                    </p>
+                        <p class="text-muted mt-2 mb-0">
+                            Créez votre compte et commencez votre aventure à Madagascar !
+                        </p>
+                        <div class="registration-divider mx-auto mt-3"></div>
+                    </div>
 
-                    {{ form_end(registrationForm) }}
+                    <div class="card-body px-4 px-md-5 py-4">
 
+                        <!-- MESSAGES FLASH -->
+                        {% for type in ['success', 'danger'] %}
+                            {% for message in app.flashes(type) %}
+                                <div class="alert alert-{{ type }} alert-dismissible fade show">
+                                    <i class="bi {{ type == 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill' }} me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+
+                        {# form_start ajoute lui-même enctype="multipart/form-data" #}
+                        {{ form_start(registrationForm, {
+                            attr: {
+                                id: 'registrationForm',
+                                class: 'needs-validation',
+                                novalidate: 'novalidate'
+                            }
+                        }) }}
+
+                        {{ form_errors(registrationForm) }}
+
+                        <!-- INFORMATIONS PERSONNELLES -->
+                        <div class="form-section mb-4">
+                            <div class="section-heading mb-3">
+                                <div class="section-icon"><i class="bi bi-person-badge-fill"></i></div>
+                                <div>
+                                    <h5 class="mb-0">Informations personnelles</h5>
+                                    <small class="text-muted">Renseignez vos informations personnelles.</small>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form_label(registrationForm.nomUsers, 'Nom', {label_attr: {class: 'form-label fw-semibold'}}) }}
+                                    {{ form_widget(registrationForm.nomUsers, {attr: {class: 'form-control', placeholder: 'Entrez votre nom', required: 'required'}}) }}
+                                    <div class="invalid-feedback">Veuillez saisir votre nom.</div>
+                                    <div class="text-danger small">{{ form_errors(registrationForm.nomUsers) }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form_label(registrationForm.prenomUsers, 'Prénom(s)', {label_attr: {class: 'form-label fw-semibold'}}) }}
+                                    {{ form_widget(registrationForm.prenomUsers, {attr: {class: 'form-control', placeholder: 'Entrez votre prénom', required: 'required'}}) }}
+                                    <div class="invalid-feedback">Veuillez saisir votre prénom.</div>
+                                    <div class="text-danger small">{{ form_errors(registrationForm.prenomUsers) }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form_label(registrationForm.sexeUsers, 'Sexe', {label_attr: {class: 'form-label fw-semibold'}}) }}
+                                    {{ form_widget(registrationForm.sexeUsers, {attr: {class: 'form-select', required: 'required'}}) }}
+                                    <div class="invalid-feedback">Veuillez sélectionner votre sexe.</div>
+                                    <div class="text-danger small">{{ form_errors(registrationForm.sexeUsers) }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form_label(registrationForm.dateNaiss, 'Date de naissance', {label_attr: {class: 'form-label fw-semibold'}}) }}
+                                    {{ form_widget(registrationForm.dateNaiss, {attr: {class: 'form-control'}}) }}
+                                    <div class="text-danger small">{{ form_errors(registrationForm.dateNaiss) }}</div>
+                                </div>
+
+                                <div class="col-12">
+                                    {{ form_label(registrationForm.lieuNaiss, 'Lieu de naissance', {label_attr: {class: 'form-label fw-semibold'}}) }}
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-geo-alt-fill"></i></span>
+                                        {{ form_widget(registrationForm.lieuNaiss, {attr: {class: 'form-control', placeholder: 'Ex : Antsirabe, Madagascar', required: 'required'}}) }}
+                                        <div class="invalid-feedback">Veuillez saisir votre lieu de naissance.</div>
+                                    </div>
+                                    <div class="text-danger small">{{ form_errors(registrationForm.lieuNaiss) }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- INFORMATIONS DE CONNEXION -->
+                        <div class="form-section mb-4">
+                            <div class="section-heading mb-3">
+                                <div class="section-icon"><i class="bi bi-file-earmark-lock-fill"></i></div>
+                                <div>
+                                    <h5 class="mb-0">Informations de connexion</h5>
+                                    <small class="text-muted">Utilisez une adresse email valide et un mot de passe sécurisé.</small>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form_label(registrationForm.emailUsers, 'Adresse email', {label_attr: {class: 'form-label fw-semibold'}}) }}
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                        {{ form_widget(registrationForm.emailUsers, {attr: {class: 'form-control', placeholder: 'exemple@email.com', autocomplete: 'email', required: 'required'}}) }}
+                                        <div class="invalid-feedback">Veuillez saisir une adresse email valide.</div>
+                                    </div>
+                                    <div class="text-danger small">{{ form_errors(registrationForm.emailUsers) }}</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    {{ form_label(registrationForm.plainPassword, 'Mot de passe', {label_attr: {class: 'form-label fw-semibold'}}) }}
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                        {{ form_widget(registrationForm.plainPassword, {
+                                            id: 'registration_password',
+                                            attr: {class: 'form-control', placeholder: 'Minimum 8 caractères', autocomplete: 'new-password', minlength: '8', required: 'required'}
+                                        }) }}
+                                        <button class="btn btn-outline-secondary" type="button" id="togglePassword" aria-label="Afficher le mot de passe">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <div class="invalid-feedback">Le mot de passe doit contenir au moins 8 caractères.</div>
+                                    </div>
+                                    <div class="text-danger small">{{ form_errors(registrationForm.plainPassword) }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- PHOTO DE PROFIL -->
+                        <div class="form-section mb-4">
+                            <div class="section-heading mb-3">
+                                <div class="section-icon"><i class="bi bi-camera"></i></div>
+                                <div>
+                                    <h5 class="mb-0">Photo de profil</h5>
+                                    <small class="text-muted">Ajoutez une photo JPG, PNG ou WEBP (5 Mo maximum).</small>
+                                </div>
+                            </div>
+
+                            <div class="photo-upload-container text-center" id="photoField">
+                                <img id="previewImage" src="" alt="Aperçu de la photo" class="rounded-circle d-none">
+                                <div id="defaultPhoto" class="default-photo mx-auto">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+
+                                <div class="photo-dropzone mt-3">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                    <strong>Glissez une photo ici ou cliquez pour choisir</strong>
+                                    <small class="text-muted">JPG, PNG ou WEBP, 5 Mo maximum</small>
+                                    {{ form_widget(registrationForm.imageFile.file, {attr: {class: 'photo-input', accept: '.jpg,.jpeg,.png,.webp', 'aria-label': 'Choisir une photo de profil'}}) }}
+                                </div>
+
+                                <div id="photoInfo" class="small text-muted mt-2" aria-live="polite"></div>
+                                <button type="button" id="removePhoto" class="btn btn-sm btn-outline-danger mt-2 d-none">
+                                    <i class="bi bi-trash me-1"></i>Retirer la photo
+                                </button>
+
+                                <div class="text-danger small mt-2">
+                                    {{ form_errors(registrationForm.imageFile) }}
+                                    {{ form_errors(registrationForm.imageFile.file) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- CONDITIONS -->
+                        <div class="terms-box p-3 mb-4">
+                            <div class="form-check">
+                                {{ form_widget(registrationForm.agreeTerms, {attr: {class: 'form-check-input', required: 'required'}}) }}
+                                {{ form_label(registrationForm.agreeTerms, null, {label_attr: {class: 'form-check-label fw-medium'}}) }}
+                                <div class="invalid-feedback">Vous devez accepter les conditions d'utilisation.</div>
+                            </div>
+                            <div class="text-danger small">{{ form_errors(registrationForm.agreeTerms) }}</div>
+                        </div>
+
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-registration">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Créer mon compte
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="text-muted mb-0">
+                                Vous avez déjà un compte ?
+                                <a href="{{ path('app_login') }}" class="fw-bold text-primary text-decoration-none">Se connecter</a>
+                            </p>
+                        </div>
+
+                        {{ form_end(registrationForm) }}
+
+                    </div>
                 </div>
+
+                <p class="text-center text-muted small mt-3">
+                    © {{ "now"|date("Y") }} Apri+.Trek - Explorez Madagascar, vivez l'aventure !
+                </p>
 
             </div>
-
         </div>
-
     </div>
-
 </div>
 
-{% endblock %}
+<style>
+.registration-card { border-radius: 18px; overflow: hidden; }
+.registration-logo { font-size: 32px; font-weight: 800; color: #202b46; letter-spacing: -1px; }
+.registration-logo span { color: #0d6efd; }
+.registration-divider { width: 65px; height: 4px; border-radius: 10px; background: #0d6efd; }
+.section-heading { display: flex; align-items: center; gap: 12px; }
+.section-heading h5 { color: #25334d; font-weight: 700; }
+.section-icon {
+    width: 42px; height: 42px; border-radius: 12px; background: #eaf2ff; color: #0d6efd;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.form-label { color: #344054; font-size: 14px; }
+.form-control, .form-select, .input-group-text { min-height: 45px; border-radius: 8px; }
+.input-group .input-group-text { background: #f5f8fc; color: #0d6efd; border-color: #dee2e6; border-radius: 8px 0 0 8px; }
+.input-group .form-control { border-radius: 0 8px 8px 0; }
+.form-control:focus, .form-select:focus { border-color: #86b7fe; box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, .12); }
+.photo-upload-container { background: #f8faff; border: 1px dashed #b8c9e8; border-radius: 12px; padding: 20px; }
+.photo-preview { display: flex; justify-content: center; align-items: center; }
+.default-photo, #previewImage { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; }
+.default-photo {
+    background: #eaf2ff; color: #0d6efd; display: flex; justify-content: center;
+    align-items: center; font-size: 55px; border: 3px solid #d6e5ff;
+}
+#previewImage { border: 3px solid #0d6efd; box-shadow: 0 3px 12px rgba(0,0,0,.12); }
+.terms-box { background: #f6f9ff; border: 1px solid #e1eaff; border-radius: 10px; }
+.btn-registration { min-height: 49px; border-radius: 9px; font-weight: 600; font-size: 15px; transition: all .3s ease; }
+.btn-registration:hover { background: #084298; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(13, 110, 253, .2); }
 
-{% include 'components/footerlogin.html.twig' %}
+.photo-dropzone {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 18px; background: #fff; border: 2px dashed #b8c9e8; border-radius: 12px; transition: .2s;
+}
+.photo-dropzone i { font-size: 30px; color: #0d6efd; }
+.photo-dropzone:hover, .photo-dropzone:focus-within { border-color: #0d6efd; background: #eaf2ff; }
+.photo-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+@media (max-width: 576px) {
+    .registration-card .card-body { padding: 20px !important; }
+    .registration-logo { font-size: 27px; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('registrationForm');
+
+    // Afficher / masquer le mot de passe
+    const password = document.getElementById('registration_password');
+    const togglePassword = document.getElementById('togglePassword');
+
+    if (password && togglePassword) {
+        togglePassword.addEventListener('click', function () {
+            const isPassword = password.type === 'password';
+            password.type = isPassword ? 'text' : 'password';
+            this.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+            this.setAttribute('aria-label', isPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        });
+    }
+
+    if (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    }
+});
+</script>
+
+<script>
+// Écouteurs délégués : fonctionnent aussi avec Symfony UX Turbo
+if (!window.photoPreviewReady) {
+    window.photoPreviewReady = true;
+
+    const showPhoto = function (input) {
+        const img = document.getElementById('previewImage');
+        const placeholder = document.getElementById('defaultPhoto');
+        const info = document.getElementById('photoInfo');
+        const remove = document.getElementById('removePhoto');
+        let file = input.files[0];
+        let error = '';
+
+        if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            error = 'Format non accepté. Choisissez une image JPG, PNG ou WEBP.';
+        } else if (file && file.size > 5 * 1024 * 1024) {
+            error = 'La photo ne doit pas dépasser 5 Mo.';
+        }
+        if (error) {
+            input.value = '';
+            file = null;
+        }
+
+        if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+        if (file) {
+            img.src = URL.createObjectURL(file);
+        } else {
+            img.removeAttribute('src');
+        }
+
+        img.classList.toggle('d-none', !file);
+        placeholder.classList.toggle('d-none', !!file);
+        remove.classList.toggle('d-none', !file);
+        info.textContent = file ? file.name : error;
+        info.classList.toggle('text-danger', !!error);
+    };
+
+    document.addEventListener('change', function (event) {
+        if (event.target.matches('#photoField input[type="file"]')) showPhoto(event.target);
+    });
+
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('#removePhoto')) {
+            const input = document.querySelector('#photoField input[type="file"]');
+            input.value = '';
+            showPhoto(input);
+        }
+    });
+}
+</script>
+
+{% include 'component/auth/authfoot.html.twig' %}
+
+{% endblock %}

@@ -29,23 +29,16 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
 
     public function authenticate(Request $request): Passport
     {
-        $emailUser = $request->getPayload()->getString('EmailUser');
+        // Le nom doit être identique à l'attribut name du champ dans Twig
+        $email = trim($request->getPayload()->getString('emailUsers'));
 
-        $request->getSession()->set(
-            SecurityRequestAttributes::LAST_USERNAME,
-            $emailUser
-        );
+        $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $email);
 
         return new Passport(
-            new UserBadge($emailUser),
-            new PasswordCredentials(
-                $request->getPayload()->getString('password')
-            ),
+            new UserBadge($email),
+            new PasswordCredentials($request->getPayload()->getString('password')),
             [
-                new CsrfTokenBadge(
-                    'authenticate',
-                    $request->getPayload()->getString('_csrf_token')
-                ),
+                new CsrfTokenBadge('authenticate', $request->getPayload()->getString('_csrf_token')),
                 new RememberMeBadge(),
             ]
         );
@@ -56,56 +49,24 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
         TokenInterface $token,
         string $firewallName
     ): ?Response {
-
-        $user = $token->getUser();
-        $roles = $user->getRoles();
-
-        // Redirection vers la page demandée avant connexion
-        if ($targetPath = $this->getTargetPath(
-            $request->getSession(),
-            $firewallName
-        )) {
+        // Page demandée avant la connexion
+        if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
             return new RedirectResponse($targetPath);
         }
 
-        // Administrateur
-        if (in_array('ROLE_ADMIN', $roles, true)) {
-            return new RedirectResponse(
-                $this->urlGenerator->generate('app_administrateur')
-            );
-        }
+        $roles = $token->getUser()->getRoles();
 
-        // Manager
-        if (in_array('ROLE_MANAGER', $roles, true)) {
-            return new RedirectResponse(
-                $this->urlGenerator->generate('app_manager')
-            );
-        }
+        $route = match (true) {
+            in_array('ROLE_SUPER_ADMIN', $roles, true),
+            in_array('ROLE_ADMIN', $roles, true) => 'app_home',
+            in_array('ROLE_MANAGER', $roles, true) => 'app_manager',
+            in_array('ROLE_PRESTATAIRE', $roles, true),
+            in_array('ROLE_GUIDE', $roles, true) => 'app_home',
+            in_array('ROLE_USER', $roles, true) => 'app_utilisateur',
+            default => 'app_home',
+        };
 
-        // Prestataire
-        if (in_array('ROLE_PRESTATAIRE', $roles, true)) {
-            return new RedirectResponse(
-                $this->urlGenerator->generate('app_home')
-            );
-        }
-
-        // Guide touristique
-        if (in_array('ROLE_GUIDE', $roles, true)) {
-            return new RedirectResponse(
-                $this->urlGenerator->generate('app_home')
-            );
-        }
-
-        // Utilisateur simple
-        if (in_array('ROLE_USER', $roles, true)) {
-            return new RedirectResponse(
-                $this->urlGenerator->generate('app_utilisateur')
-            );
-        }
-
-        return new RedirectResponse(
-            $this->urlGenerator->generate('app_home')
-        );
+        return new RedirectResponse($this->urlGenerator->generate($route));
     }
 
     protected function getLoginUrl(Request $request): string
