@@ -58,7 +58,7 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
 
         $route = match (true) {
             in_array('ROLE_SUPER_ADMIN', $roles, true),
-            in_array('ROLE_ADMIN', $roles, true) => 'app_home',
+            in_array('ROLE_ADMIN', $roles, true) => 'app_administrateur',
             in_array('ROLE_MANAGER', $roles, true) => 'app_manager',
             in_array('ROLE_PRESTATAIRE', $roles, true),
             in_array('ROLE_GUIDE', $roles, true) => 'app_home',
