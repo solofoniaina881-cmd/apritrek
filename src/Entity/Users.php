@@ -126,6 +126,10 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::JSON)]
     private array $roles = [];
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isEnabled = false;
+
+
     // ==========================================
     // RELATION SERVICES
     // ==========================================
@@ -492,6 +496,17 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function isEnabled(): bool
+    {
+        return $this->isEnabled;
+    }
+
+    public function setIsEnabled(bool $isEnabled): static
+    {
+        $this->isEnabled = $isEnabled;
+
+        return $this;
+    }
     // ==========================================
     // RELATION SERVICES
     // ==========================================
@@ -539,7 +554,7 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         // Aucun mot de passe temporaire à supprimer.
     }
 
-        public function __serialize(): array
+    public function __serialize(): array
     {
         return [
             'id' => $this->id,

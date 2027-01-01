@@ -1,0 +1,374 @@
+{% include 'component/admin/adminhead.html.twig' %}
+
+{% block body %}
+    {% include 'component/admin/adminsidebar.html.twig' %}
+
+    {% include 'component/admin/adminnav.html.twig' %}
+
+    <!-- Content wrapper -->
+    <div class="content-wrapper">
+
+        <div class="container-xxl flex-grow-1 container-p-y">
+
+            {# Titre de la page #}
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+                <div>
+                    <h4 class="fw-bold mb-1">
+                        <span class="text-muted fw-light">Administration /</span>
+                        Utilisateurs
+                    </h4>
+
+                    <p class="text-muted mb-0">
+                        Gestion des comptes utilisateurs de votre plateforme.
+                    </p>
+                </div>
+
+                <div class="mt-2 mt-md-0">
+                    <span class="badge bg-primary fs-6 p-2">
+                        <i class="bx bx-group me-1"></i>
+                        {{ users|length }} utilisateur(s)
+                    </span>
+                </div>
+
+            </div>
+
+            {# Messages Flash #}
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bx bx-check-circle me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            {# Tableau des utilisateurs #}
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white border-bottom py-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <h5 class="mb-1">
+                                <i class="bx bx-user me-2 text-primary"></i>
+                                Table des utilisateurs
+                            </h5>
+                            <small class="text-muted">
+                                Liste des utilisateurs inscrits sur la plateforme.
+                            </small>
+                        </div>
+
+                        <span class="badge bg-label-primary p-2">
+                            Total : {{ users|length }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle mb-0 w-100" id="example">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width: 60px;">#</th>
+                                    <th style="min-width: 220px;">Utilisateur</th>
+                                    <th style="min-width: 220px;">Email</th>
+                                    <th style="min-width: 150px;">Rôles</th>
+                                    <th class="text-center" style="width: 130px;">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {# Pas de ligne "else" avec colspan : DataTables gère le tableau vide #}
+                                {% for utils in users %}
+
+                                    <tr>
+
+                                        <td class="text-center">
+                                            <span class="text-muted fw-semibold">{{ loop.index }}</span>
+                                        </td>
+
+                                        {# Photo et identité #}
+                                        <td>
+                                            <div class="d-flex align-items-center">
+
+                                                {% if utils.imageName %}
+                                                    <img src="{{ asset('uploads/users/' ~ utils.imageName) }}" class="rounded-circle border me-3 flex-shrink-0" width="42" height="42" style="object-fit: cover;" alt="Photo utilisateur">
+                                                {% else %}
+                                                    <div class="avatar avatar-sm me-3 flex-shrink-0">
+                                                        <span class="avatar-initial rounded-circle bg-label-primary">
+                                                            <i class="bx bx-user"></i>
+                                                        </span>
+                                                    </div>
+                                                {% endif %}
+
+                                                <div class="min-w-0">
+                                                    <strong class="d-block text-heading">
+                                                        {{ utils.nomUsers ?? '-' }}
+                                                        {{ utils.prenomUsers ?? '' }}
+                                                    </strong>
+                                                    <small class="text-muted">ID : {{ utils.id }}</small>
+                                                </div>
+
+                                            </div>
+                                        </td>
+
+                                        {# Email #}
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="bx bx-envelope text-muted me-2 flex-shrink-0"></i>
+                                                <span class="text-break">{{ utils.emailUsers ?? '-' }}</span>
+                                            </div>
+                                        </td>
+
+                                        {# Rôles #}
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-1">
+
+                                                {% for role in utils.Roles ?? [] %}
+
+                                                    {% if role == 'ROLE_ADMIN' %}
+                                                        <span class="badge bg-danger">Administrateur</span>
+                                                    {% elseif role == 'ROLE_MANAGER' %}
+                                                        <span class="badge bg-warning text-dark">Manager</span>
+                                                    {% elseif role == 'ROLE_USER' %}
+                                                        <span class="badge bg-info">Utilisateur</span>
+                                                    {% elseif role == 'ROLE_GUIDE' %}
+                                                        <span class="badge bg-success">Guide</span>
+                                                    {% elseif role == 'ROLE_PRESTATAIRE' %}
+                                                        <span class="badge bg-primary">Prestataire</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">{{ role }}</span>
+                                                    {% endif %}
+
+                                                {% else %}
+
+                                                    <span class="badge bg-secondary">Aucun rôle</span>
+
+                                                {% endfor %}
+
+                                            </div>
+                                        </td>
+
+                                        {# Actions #}
+                                        <td class="text-center">
+                                            <div class="dropdown">
+
+                                                <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle js-actions" aria-expanded="false">
+                                                    <i class="bx bx-cog me-1"></i>
+                                                    Actions
+                                                </button>
+
+                                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                                                    <li>
+                                                        <a href="{{ path('app_administrateur_u_utilisateurs', {'id': utils.id}) }}" class="dropdown-item btn-view-user" data-url="{{ path('app_administrateur_u_utilisateurs', {'id': utils.id}) }}">
+                                                            <i class="bx bx-show me-2 text-info"></i>
+                                                            Voir les détails
+                                                        </a>
+                                                    </li>
+
+                                                    <li>
+                                                        <a href="{{ path('app_administrateur_u_utilisateursedit', {'id': utils.id}) }}" class="dropdown-item">
+                                                            <i class="bx bx-edit me-2 text-warning"></i>
+                                                            Modifier
+                                                        </a>
+                                                    </li>
+
+                                                    <li>
+                                                        <hr class="dropdown-divider">
+                                                    </li>
+
+                                                    <li class="px-3 py-1">
+                                                        <form method="POST" action="{{ path('app_administrateur_u_utilisateursdelete', {'id': utils.id}) }}" class="form-suppression">
+                                                            <input type="hidden" name="_token" value="{{ csrf_token('delete-user-' ~ utils.id) }}">
+                                                            <button type="submit" class="btn btn-danger btn-sm w-100">
+                                                                <i class="bx bx-trash me-1"></i>
+                                                                Supprimer
+                                                            </button>
+                                                        </form>
+                                                    </li>
+
+                                                </ul>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+            {# Fin Card Tableau #}
+
+        </div>
+
+    </div>
+    <!-- Fin Content wrapper -->
+{% endblock %}
+
+{% block javascripts %}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+
+    <style>
+        /* Barres du haut et du bas */
+        #example_wrapper > .row,
+        #example_wrapper .dt-layout-row:not(.dt-layout-table) {
+            margin: 0 !important;
+            padding: 1rem 1.5rem;
+            row-gap: .75rem;
+        }
+        #example_wrapper .dt-search input { min-width: 260px; border-radius: 2rem; padding: .45rem 1rem; }
+        #example_wrapper .dt-length select { margin-right: .5rem; border-radius: .5rem; }
+        #example_wrapper .dt-info { color: #8592a3; font-size: .85rem; }
+        #example_wrapper .page-link { border-radius: .4rem; margin: 0 .15rem; }
+
+        /* Tableau */
+        #example { margin: 0 !important; }
+        #example thead th {
+            background: #f5f5f9;
+            color: #566a7f;
+            font-weight: 600;
+            white-space: nowrap;
+            padding: .85rem 1rem;
+            border-bottom: 2px solid #696cff;
+        }
+        #example tbody td { padding: .8rem 1rem; }
+        #example tbody tr:nth-child(even) > td { background-color: #fbfbfd; }
+        #example tbody tr:hover > td { background-color: rgba(105, 108, 255, .07); }
+
+        @media (max-width: 767.98px) {
+            #example_wrapper .dt-search input { width: 100%; min-width: 0; margin: 0; }
+        }
+    </style>
+
+    <script>
+        // On attend "load" : tous les scripts du pied de page sont alors chargés
+        window.addEventListener('load', function () {
+
+            function charger(src) {
+                return new Promise(function (resolve, reject) {
+                    const script = document.createElement('script');
+                    script.src = src;
+                    script.onload = resolve;
+                    script.onerror = function () { reject(new Error('Chargement impossible : ' + src)); };
+                    document.body.appendChild(script);
+                });
+            }
+
+            async function initialiser() {
+                // jQuery : on le charge seulement s'il manque
+                if (!window.jQuery) {
+                    await charger('https://code.jquery.com/jquery-3.7.1.min.js');
+                }
+
+                const $ = window.jQuery;
+
+                // DataTables 2 : chargé s'il manque ou si la version est ancienne
+                if (!$.fn.dataTable || parseInt($.fn.dataTable.version, 10) < 2) {
+                    await charger('https://cdn.datatables.net/2.1.8/js/dataTables.min.js');
+                    await charger('https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js');
+                }
+
+                // Évite l'erreur "Cannot reinitialise" si le pied de page l'a déjà initialisé
+                if ($.fn.dataTable.isDataTable('#example')) {
+                    $('#example').DataTable().destroy();
+                }
+
+                $('#example').DataTable({
+                    autoWidth: false,
+                    pageLength: 10,
+                    lengthMenu: [5, 10, 25, 50, 100],
+                    order: [[0, 'asc']],
+                    columnDefs: [
+                        { targets: 4, orderable: false, searchable: false }
+                    ],
+                    layout: {
+                        topStart: 'pageLength',
+                        topEnd: 'search',
+                        bottomStart: 'info',
+                        bottomEnd: 'paging'
+                    },
+                    language: {
+                        url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/fr-FR.json',
+                        search: '',
+                        searchPlaceholder: 'Rechercher un utilisateur...',
+                        emptyTable: 'Aucun utilisateur enregistré.'
+                    }
+                });
+            }
+
+            initialiser().catch(function (erreur) {
+                console.error('DataTables :', erreur);
+            });
+        });
+    </script>
+
+    <script>
+        // Menu « Actions » : position fixe, donc jamais coupé par le tableau
+        (function () {
+            function fermer() {
+                document.querySelectorAll('#example .dropdown-menu.show').forEach(function (menu) {
+                    menu.classList.remove('show');
+                    menu.removeAttribute('style');
+                    menu.parentElement.querySelector('.js-actions').setAttribute('aria-expanded', 'false');
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                const bouton = e.target.closest('.js-actions');
+
+                if (!bouton) {
+                    // Un clic à l'intérieur du menu ne le ferme pas avant l'action
+                    if (!e.target.closest('#example .dropdown-menu')) {
+                        fermer();
+                    }
+                    return;
+                }
+
+                const menu = bouton.parentElement.querySelector('.dropdown-menu');
+                const ouvert = menu.classList.contains('show');
+                fermer();
+
+                if (ouvert) {
+                    return;
+                }
+
+                menu.classList.add('show');
+                bouton.setAttribute('aria-expanded', 'true');
+                Object.assign(menu.style, { position: 'fixed', margin: '0', right: 'auto', zIndex: '1100' });
+
+                const r = bouton.getBoundingClientRect();
+                let haut = r.bottom + 4;
+
+                // Ouvre vers le haut s'il n'y a pas assez de place en bas
+                if (haut + menu.offsetHeight > window.innerHeight) {
+                    haut = r.top - menu.offsetHeight - 4;
+                }
+
+                menu.style.top = Math.max(8, haut) + 'px';
+                menu.style.left = Math.max(8, r.right - menu.offsetWidth) + 'px';
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    fermer();
+                }
+            });
+            window.addEventListener('scroll', fermer, true);
+            window.addEventListener('resize', fermer);
+        })();
+    </script>
+{% endblock %}
+
+{% include 'component/admin/adminfoot.html.twig' %}

@@ -1,8 +1,71 @@
-<!-- Menu -->
+{# Sidebar d'administration Apri+.Trek #}
+{% import _self as menu %}
 
+{% set route = app.request.attributes.get('_route') %}
+
+{# Chaque entrée : [nom de la route, libellé]. null = page pas encore créée #}
+{% set pages = [
+  ['app_administrateur_b_budgets', 'Budgets'],
+  ['app_administrateur_c_contrats', 'Contrats'],
+  ['app_administrateur_f_formations', 'Formations'],
+  ['app_administrateur_p_participants', 'Participants'],
+  ['app_administrateur_r_rapports', 'Rapports'],
+  ['app_administrateur_r_reservations', 'Réservations'],
+  ['app_administrateur_s_services', 'Services'],
+  ['app_administrateur_v_versements', 'Versements']
+] %}
+
+{% set compte = [
+  [null, 'Account'],
+  [null, 'Notifications'],
+  [null, 'Connections']
+] %}
+
+{% set authentications = [
+  ['app_administrateur_u_utilisateurs', 'Utilisateurs'],
+  ['app_administrateur_u_authentications', 'Authentifications'],
+  [null, 'Forgot Password']
+] %}
+
+{% set autres = [
+  [null, 'Clients'],
+  [null, 'Donateurs'],
+  [null, 'Contrats'],
+  [null, 'Projets'],
+  [null, 'Partenaires'],
+  [null, 'Réservations']
+] %}
+
+{# Menu déroulant : s'ouvre automatiquement si l'une de ses pages est affichée #}
+{% macro sous_menu(titre, icone, liens, route) %}
+  {% set ouvert = false %}
+  {% for lien in liens %}
+    {% if lien[0] and lien[0] == route %}
+      {% set ouvert = true %}
+    {% endif %}
+  {% endfor %}
+
+  <li class="menu-item {{ ouvert ? 'active open' }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons bx {{ icone }}"></i>
+      <div>{{ titre }}</div>
+    </a>
+    <ul class="menu-sub">
+      {% for lien in liens %}
+        <li class="menu-item {{ lien[0] and lien[0] == route ? 'active' }}">
+          <a href="{{ lien[0] ? chemin_ou_vide(lien[0]) : 'javascript:void(0);' }}" class="menu-link">
+            <div>{{ lien[1] }}</div>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </li>
+{% endmacro %}
+
+<!-- Menu -->
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
   <div class="app-brand demo">
-    <a href="{{ path('app_administrateur') }}" class="app-brand-link">
+    <a href="{{ chemin_ou_vide('app_administrateur') }}" class="app-brand-link">
       <span class="app-brand-logo demo">
         <svg width="25" viewBox="0 0 25 42" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
           <defs>
@@ -37,9 +100,7 @@
           </g>
         </svg>
       </span>
-      <span class="app-brand-text demo menu-text fw-bolder ms-2">
-        Apri+.Trek
-      </span>
+      <span class="app-brand-text demo menu-text fw-bolder ms-2">Apri+.Trek</span>
     </a>
 
     <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
@@ -51,197 +112,22 @@
 
   <ul class="menu-inner py-1">
     <!-- Dashboard -->
-    <li class="menu-item active">
-      <a href="{{ path('app_administrateur') }}" class="menu-link">
+    <li class="menu-item {{ route == 'app_administrateur' ? 'active' }}">
+      <a href="{{ chemin_ou_vide('app_administrateur') }}" class="menu-link">
         <i class="menu-icon tf-icons bx bx-home-circle"></i>
-        <div data-i18n="Analytics">
-          Dashboard
-        </div>
+        <div>Dashboard</div>
       </a>
     </li>
 
-    <!-- Layouts -->
-    <li class="menu-item">
-      <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons bx bx-layout"></i>
-        <div data-i18n="Layouts">
-          Pages
-        </div>
-      </a>
-
-      <ul class="menu-sub">
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_budgets') }}" class="menu-link">
-            <div data-i18n="Blank">
-              Budgets
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_contrats') }}" class="menu-link">
-            <div data-i18n="Blank">
-              Contrats
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_formations') }}" class="menu-link">
-            <div data-i18n="Without navbar">
-              Formations
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_participants') }}" class="menu-link">
-            <div data-i18n="Container">
-              Participants
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_rapports') }}" class="menu-link">
-            <div data-i18n="Blank">
-              Rapports
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_reservations') }}" class="menu-link">
-            <div data-i18n="Fluid">
-              Reservations
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_services') }}" class="menu-link">
-            <div data-i18n="Without menu">
-              Services
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_versements') }}" class="menu-link">
-            <div data-i18n="Blank">
-              Versements
-            </div>
-          </a>
-        </li>
-      </ul>
-    </li>
+    {{ menu.sous_menu('Pages', 'bx-layout', pages, route) }}
 
     <li class="menu-header small text-uppercase">
-      <span class="menu-header-text">
-        Settings
-      </span>
-    </li>
-    <li class="menu-item">
-      <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons bx bx-dock-top"></i>
-        <div data-i18n="Account Settings">
-          Account Settings
-        </div>
-      </a>
-      <ul class="menu-sub">
-        <li class="menu-item">
-          <a href="pages-account-settings-account.html" class="menu-link">
-            <div data-i18n="Account">
-              Account
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="pages-account-settings-notifications.html" class="menu-link">
-            <div data-i18n="Notifications">
-              Notifications
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="pages-account-settings-connections.html" class="menu-link">
-            <div data-i18n="Connections">
-              Connections
-            </div>
-          </a>
-        </li>
-      </ul>
-    </li>
-    <li class="menu-item">
-      <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons bx bx-lock-open-alt"></i>
-        <div data-i18n="Layouts">
-          Authentications
-        </div>
-      </a>
-      <ul class="menu-sub">
-        <li class="menu-item">
-          <a href="{{ path('app_administrateur_utilisateurs') }}" class="menu-link" target="_blank">
-            <div data-i18n="Basic">
-              Utilisateurs
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="" class="menu-link" target="_blank">
-            <div data-i18n="Basic">
-              Forgot Password
-            </div>
-          </a>
-        </li>
-      </ul>
+      <span class="menu-header-text">Settings</span>
     </li>
 
-    <li class="menu-item">
-      <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons bx bx-cube-alt"></i>
-        <div data-i18n="Layouts">
-          Autres
-        </div>
-      </a>
-      <ul class="menu-sub">
-        <li class="menu-item">
-          <a href="pages-misc-error.html" class="menu-link">
-            <div data-i18n="Error">
-              Clients
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="pages-misc-error.html" class="menu-link">
-            <div data-i18n="Error">
-              Donnateurs
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="pages-misc-under-maintenance.html" class="menu-link">
-            <div data-i18n="Under Maintenance">
-              Contrats
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="pages-misc-under-maintenance.html" class="menu-link">
-            <div data-i18n="Under Maintenance">
-              Projets
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="pages-misc-under-maintenance.html" class="menu-link">
-            <div data-i18n="Under Maintenance">
-              Partenaires
-            </div>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a href="pages-misc-under-maintenance.html" class="menu-link">
-            <div data-i18n="Under Maintenance">
-              Reservations
-            </div>
-          </a>
-        </li>
-      </ul>
-    </li>
+    {{ menu.sous_menu('Account Settings', 'bx-dock-top', compte, route) }}
+    {{ menu.sous_menu('Authentications', 'bx-lock-open-alt', authentications, route) }}
+    {{ menu.sous_menu('Autres', 'bx-cube-alt', autres, route) }}
   </ul>
 </aside>
 <!-- / Menu -->
