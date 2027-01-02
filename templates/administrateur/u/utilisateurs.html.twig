@@ -33,15 +33,6 @@
 
             </div>
 
-            {# Messages Flash #}
-            {% for message in app.flashes('success') %}
-                <div class="alert alert-success alert-dismissible fade show">
-                    <i class="bx bx-check-circle me-2"></i>
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            {% endfor %}
-
             {# Tableau des utilisateurs #}
             <div class="card shadow-sm border-0">
 
@@ -109,7 +100,7 @@
                                                         {{ utils.nomUsers ?? '-' }}
                                                         {{ utils.prenomUsers ?? '' }}
                                                     </strong>
-                                                    <small class="text-muted">ID : {{ utils.id }}</small>
+                                                    <small class="text-muted">ID : {{ utils.codeUser }}</small>
                                                 </div>
 
                                             </div>
@@ -367,6 +358,69 @@
             });
             window.addEventListener('scroll', fermer, true);
             window.addEventListener('resize', fermer);
+        })();
+    </script>
+
+    <script>
+        // Toutes les alertes sous forme de toast (même style que les alertes Bootstrap)
+        (function () {
+            const zone = document.createElement('div');
+            zone.className = 'position-fixed top-0 end-0 p-3';
+            zone.style.cssText = 'z-index: 2000; width: 380px; max-width: 100%;';
+            document.body.appendChild(zone);
+
+            function creerToast(type, icone, message) {
+                const toast = document.createElement('div');
+                toast.className = 'alert alert-' + type + ' alert-dismissible fade show shadow';
+                toast.setAttribute('role', 'alert');
+                toast.innerHTML = '<i class="bx ' + icone + ' me-2"></i><span></span>'
+                    + '<button type="button" class="btn-close" aria-label="Fermer"></button>';
+                toast.querySelector('span').textContent = message;
+                toast.querySelector('.btn-close').addEventListener('click', function () { toast.remove(); });
+                zone.appendChild(toast);
+                return toast;
+            }
+
+            // Messages flash de Symfony
+            const succes = {{ app.flashes('success')|json_encode(constant('JSON_HEX_TAG'))|raw }};
+            const erreurs = {{ app.flashes('error')|json_encode(constant('JSON_HEX_TAG'))|raw }};
+
+            function afficher(type, icone, message) {
+                const toast = creerToast(type, icone, message);
+                setTimeout(function () { toast.remove(); }, 5000);
+            }
+
+            succes.forEach(function (m) { afficher('success', 'bx-check-circle', m); });
+            erreurs.forEach(function (m) { afficher('danger', 'bx-error', m); });
+
+            // Confirmation de suppression (reste affichée jusqu'au choix)
+            let confirmation = null;
+
+            document.querySelectorAll('.form-suppression').forEach(function (form) {
+                // Les écouteurs sont posés avant la pagination DataTables : toutes les lignes sont couvertes
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    if (confirmation) { confirmation.remove(); }
+
+                    confirmation = creerToast('warning', 'bx-error-circle',
+                        'Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.');
+
+                    confirmation.insertAdjacentHTML('beforeend',
+                        '<div class="d-flex justify-content-end gap-2 mt-3">'
+                        + '<button type="button" class="btn btn-sm btn-outline-secondary">Annuler</button>'
+                        + '<button type="button" class="btn btn-sm btn-danger">Supprimer</button>'
+                        + '</div>');
+
+                    const toast = confirmation;
+                    const annuler = toast.querySelector('.btn-outline-secondary');
+                    annuler.addEventListener('click', function () { toast.remove(); });
+                    toast.querySelector('.btn-danger').addEventListener('click', function () {
+                        this.disabled = true; // évite le double envoi
+                        form.submit();
+                    });
+                    annuler.focus();
+                });
+            });
         })();
     </script>
 {% endblock %}

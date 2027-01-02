@@ -1,0 +1,215 @@
+{% include 'component/admin/adminhead.html.twig' %}
+
+{% block body %}
+    {% include 'component/admin/adminsidebar.html.twig' %}
+    {% include 'component/admin/adminnav.html.twig' %}
+
+    {% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+    {% set sections = [
+        { titre: 'Informations personnelles', court: 'Identité', icone: 'bx-user',
+          description: 'Identité et coordonnées de l’utilisateur',
+          champs: ['nomUsers', 'prenomUsers', 'sexeUsers', 'emailUsers', 'telephonUsers', 'professionUsers', 'domicileUsers', 'arrondissement'] },
+        { titre: 'Naissance et filiation', court: 'Naissance', icone: 'bx-calendar',
+          description: 'Naissance et parents',
+          champs: ['dateNaiss', 'lieuNaiss', 'pereUsers', 'mereUsers'] },
+        { titre: 'Carte d’identité nationale', court: 'CIN', icone: 'bx-id-card',
+          description: 'Numéro, délivrance et duplicata',
+          champs: ['cinUsers', 'dateCin', 'lieuCin', 'duplicataCin', 'dateDuplicata', 'lieuDuplicata'] },
+        { titre: 'Paramètres du compte', court: 'Compte', icone: 'bx-cog',
+          description: 'Photo, autorisations et sécurité',
+          champs: ['imageFile', 'roles', 'isEnabled', 'plainPassword'] }
+    ] %}
+
+    <style>
+        .wz-steps { display: flex; list-style: none; padding: 0; margin: 0 0 2rem; }
+        .wz-steps li { flex: 1; position: relative; text-align: center; }
+        .wz-steps li:not(:first-child)::before {
+            content: ""; position: absolute; top: 21px; right: 50%; width: 100%;
+            height: 3px; background: var(--bs-border-color);
+        }
+        .wz-steps li.done::before, .wz-steps li.active::before { background: var(--bs-primary); }
+        .wz-steps button { position: relative; background: none; border: 0; padding: 0; color: var(--bs-secondary-color); }
+        .wz-dot {
+            display: flex; align-items: center; justify-content: center;
+            width: 44px; height: 44px; margin: 0 auto .5rem; border-radius: 50%;
+            border: 2px solid var(--bs-border-color); background: var(--bs-body-bg); font-size: 1.25rem;
+        }
+        .wz-steps .active button { color: var(--bs-primary); font-weight: 600; }
+        .wz-steps .active .wz-dot { border-color: var(--bs-primary); box-shadow: 0 0 0 5px rgba(var(--bs-primary-rgb), .15); }
+        .wz-steps .done .wz-dot { background: var(--bs-primary); border-color: var(--bs-primary); color: #fff; }
+        .wz-steps .error .wz-dot { background: var(--bs-danger); border-color: var(--bs-danger); color: #fff; }
+        .wz-avatar { width: 64px; height: 64px; object-fit: cover; }
+        @media (max-width: 575px) { .wz-label { display: none; } }
+    </style>
+
+    <div class="content-wrapper">
+        <div class="container-xxl flex-grow-1 container-p-y">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <h4 class="fw-bold mb-0">Modifier un utilisateur</h4>
+                <a href="{{ path('app_administrateur_u_utilisateurs') }}" class="btn btn-outline-secondary">
+                    <i class="bx bx-arrow-back me-1"></i> Retour à la liste
+                </a>
+            </div>
+
+            {% for type, classe in { success: 'success', error: 'danger' } %}
+                {% for message in app.flashes(type) %}
+                    <div class="alert alert-{{ classe }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    {# Profil #}
+                    <div class="d-flex align-items-center gap-3 pb-4 mb-4 border-bottom">
+                        {% set photo = vich_uploader_asset(users, 'imageFile') %}
+                        <img id="wzPhoto" src="{{ photo ? photo : '' }}" alt="Photo utilisateur"
+                             class="wz-avatar rounded-circle shadow-sm {{ photo ? '' : 'd-none' }}">
+                        {% if not photo %}
+                            <span id="wzNoPhoto" class="wz-avatar rounded-circle bg-light d-flex align-items-center justify-content-center">
+                                <i class="bx bx-user fs-1 text-secondary"></i>
+                            </span>
+                        {% endif %}
+                        <div>
+                            <h5 class="fw-bold mb-1">{{ users.nomUsers }} {{ users.prenomUsers }}</h5>
+                            <span class="text-muted small">{{ users.emailUsers }}</span>
+                        </div>
+                    </div>
+
+                    {# Barre des étapes #}
+                    <ol class="wz-steps">
+                        {% for section in sections %}
+                            <li class="{{ loop.first ? 'active' }}">
+                                <button type="button" data-goto="{{ loop.index0 }}">
+                                    <span class="wz-dot"><i class="bx {{ section.icone }}"></i></span>
+                                    <span class="wz-label">{{ section.court }}</span>
+                                </button>
+                            </li>
+                        {% endfor %}
+                    </ol>
+
+                    {{ form_start(form, { attr: { novalidate: 'novalidate', id: 'wzForm' } }) }}
+                        {{ form_errors(form) }}
+
+                        {% for section in sections %}
+                            <fieldset class="wz-panel">
+                                <h5 class="fw-bold mb-1" tabindex="-1">{{ section.titre }}</h5>
+                                <p class="text-muted mb-4">{{ section.description }}</p>
+
+                                <div class="row">
+                                    {% for champ in section.champs %}
+                                        {% if form[champ] is defined %}
+                                            <div class="col-md-6 mb-3">
+                                                {{ form_row(attribute(form, champ)) }}
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+
+                                {% if loop.last %}{{ form_rest(form) }}{% endif %}
+                            </fieldset>
+                        {% endfor %}
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 border-top pt-4 mt-3">
+                            <a href="{{ path('app_administrateur_u_utilisateurs') }}" class="btn btn-link text-danger px-0">Annuler</a>
+                            <span id="wzCount" class="text-muted small" aria-live="polite"></span>
+                            <div class="d-flex gap-2">
+                                <button type="button" id="wzPrev" class="btn btn-outline-secondary d-none">Précédent</button>
+                                <button type="button" id="wzNext" class="btn btn-primary d-none">Suivant</button>
+                                <button type="submit" id="wzSave" class="btn btn-success">
+                                    <i class="bx bx-save me-1"></i> Enregistrer
+                                </button>
+                            </div>
+                        </div>
+                    {{ form_end(form) }}
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        const form = document.getElementById('wzForm');
+        const panels = [...form.querySelectorAll('.wz-panel')];
+        const steps = [...document.querySelectorAll('.wz-steps li')];
+        const prev = document.getElementById('wzPrev');
+        const next = document.getElementById('wzNext');
+        const last = panels.length - 1;
+        let current = 0;
+
+        function show(i) {
+            current = i;
+            panels.forEach((p, n) => p.classList.toggle('d-none', n !== i));
+            steps.forEach((s, n) => {
+                s.classList.toggle('active', n === i);
+                s.classList.toggle('done', n < i);
+            });
+            prev.classList.toggle('d-none', i === 0);
+            next.classList.toggle('d-none', i === last);
+            document.getElementById('wzSave').classList.toggle('d-none', i !== last);
+            document.getElementById('wzCount').textContent = `Étape ${i + 1} sur ${panels.length}`;
+        }
+
+        // Vérifie les champs d'une étape
+        function valid(i) {
+            const bad = [...panels[i].querySelectorAll('input, select, textarea')]
+                .find(el => !el.checkValidity());
+            if (bad) { show(i); bad.reportValidity(); }
+            return !bad;
+        }
+
+        // On ne peut avancer que si les étapes précédentes sont valides
+        function go(target) {
+            for (let i = current; i < target; i++) {
+                if (!valid(i)) return;
+            }
+            show(target);
+            panels[target].querySelector('h5').focus({ preventScroll: true });
+        }
+
+        prev.addEventListener('click', () => go(current - 1));
+        next.addEventListener('click', () => go(current + 1));
+        steps.forEach(s => s.querySelector('button')
+            .addEventListener('click', e => go(Number(e.currentTarget.dataset.goto))));
+
+        // La touche Entrée passe à l'étape suivante
+        form.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT' && current < last) {
+                e.preventDefault();
+                go(current + 1);
+            }
+        });
+
+        form.addEventListener('submit', e => {
+            if (!panels.every((_, i) => valid(i))) e.preventDefault();
+        });
+
+        // Aperçu de la nouvelle photo
+        form.addEventListener('change', e => {
+            if (e.target.type !== 'file' || !e.target.files[0]) return;
+            const img = document.getElementById('wzPhoto');
+            img.src = URL.createObjectURL(e.target.files[0]);
+            img.classList.remove('d-none');
+            document.getElementById('wzNoPhoto')?.classList.add('d-none');
+        });
+
+        // Erreurs renvoyées par Symfony : ouvrir la première étape concernée
+        let firstError = -1;
+        panels.forEach((p, i) => {
+            if (p.querySelector('.is-invalid, .invalid-feedback')) {
+                steps[i].classList.add('error');
+                if (firstError < 0) firstError = i;
+            }
+        });
+        show(Math.max(firstError, 0));
+    })();
+    </script>
+{% endblock %}
+
+{% include 'component/admin/adminfoot.html.twig' %}

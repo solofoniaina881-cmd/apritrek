@@ -4,12 +4,15 @@ namespace App\Controller\Admin;
 
 use App\Entity\Users;
 use App\Repository\UsersRepository;
+use App\Form\UsersFormType;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class AdministrateurController extends AbstractController
 {
@@ -52,33 +55,101 @@ final class AdministrateurController extends AbstractController
     ##  DEBUT PAGE DE MODIFICATION DES UTILISATEURS
     ##=================================================================================
 
-    #[Route('/admin/administrateur/u/utilisateurs/edit', name: 'app_administrateur_u_utilisateursedit')]
+    #[Route('/admin/administrateur/u/utilisateurs/{id}/edit', name: 'app_administrateur_u_utilisateursedit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
-    public function utilisateursedit(UsersRepository $usersRepository): Response
-    {
+    public function utilisateursedit(
+        UsersRepository $usersRepository,
+        int $id,
+        Request $request,
+        EntityManagerInterface $em,
+        UserPasswordHasherInterface $hasher
+    ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
-        $user = $this->getUser();
-        $users = $usersRepository->findAll();
+        // 1. Recherche de l'utilisateur
+        $users = $usersRepository->find($id);
 
-        return $this->render('administrateur/utilisateurs.html.twig', [
-            'titrepage' => 'Gestion des utilisateurs - APRITREK',
-            'user' => $user,
-            'users' => $users,
+        if (!$users) {
+            throw $this->createNotFoundException(
+                'Utilisateur introuvable.'
+            );
+        }
+
+        // 2. Création du formulaire administrateur
+        $form = $this->createForm(UsersFormType::class, $users, [
+            'is_admin' => true,
         ]);
+
+        // 3. Traitement des données envoyées
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            try {
+
+                // 4. Gestion du nouveau mot de passe
+                $plainPassword = $form->get('plainPassword')->getData();
+
+                if (!empty($plainPassword)) {
+
+                    $hashedPassword = $hasher->hashPassword(
+                        $users,
+                        $plainPassword
+                    );
+
+                    $users->setPassword($hashedPassword);
+                }
+
+                // 5. Enregistrement des modifications
+                // VichUploaderBundle gère automatiquement l'image
+                // lorsque imageFile est correctement configuré dans Users.
+
+                $em->persist($users);
+                $em->flush();
+
+                // 6. Message de confirmation
+                $this->addFlash(
+                    'success',
+                    'Les informations de l’utilisateur ont été modifiées avec succès.'
+                );
+
+                // 7. Redirection vers la liste des utilisateurs
+                return $this->redirectToRoute(
+                    'app_administrateur_u_utilisateurs'
+                );
+
+            } catch (UniqueConstraintViolationException $exception) {
+
+                $this->addFlash(
+                    'error',
+                    'Cette adresse e-mail ou cette information existe déjà.'
+                );
+            }
+        }
+
+        // 8. Affichage du formulaire
+        return $this->render(
+            'administrateur/u/utilisateursedit.html.twig',
+            [
+                'titrepage' => 'Modification de l’utilisateur - APRITREK',
+                'user' => $this->getUser(),
+                'form' => $form->createView(),
+                'users' => $users,
+            ]
+        );
     }
+
 
     ##================================================================================
     ##  PAGE DE SUPPRESSION DES UTILISATEURS
     ##================================================================================
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/admin/administrateur/u/utilisateurs/{id}/delete', name: 'app_administrateur_u_utilisateursdelete',requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route('/admin/administrateur/u/utilisateurs/{id}/delete', name: 'app_administrateur_u_utilisateursdelete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function utilisateursdelete(
         Request $request,
         EntityManagerInterface $entityManager,
         UsersRepository $usersRepository,
         int $id
     ): Response {
-
         $users = $usersRepository->find($id);
 
         if (null === $users) {
@@ -177,7 +248,7 @@ final class AdministrateurController extends AbstractController
         return $this->render('administrateur/d/donnateurs.html.twig', [
             'titrepage' => 'Gestion des donnateurs - APRITREK',
             'user' => $user,
-        ]); 
+        ]);
     }
 
     ##=================================================================================
@@ -267,7 +338,7 @@ final class AdministrateurController extends AbstractController
         return $this->render('administrateur/p/participants.html.twig', [
             'titrepage' => 'Gestion des participants - APRITREK',
             'user' => $user
-            ,
+                ,
         ]);
     }
 
